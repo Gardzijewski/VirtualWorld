@@ -1,5 +1,8 @@
 package wirtualnyswiat;
 
+import java.util.Collections;
+import java.util.List;
+
 public abstract class Roslina extends Organizm {
     protected static final int PRAWDOPODOBIENSTWO_ROZSIEWU = 5;
 
@@ -21,21 +24,15 @@ public abstract class Roslina extends Organizm {
     }
 
     protected void rozsiejSie() {
-        int kierunekX = (int) (Math.random() * 3) - 1;
-        int kierunekY = (int) (Math.random() * 3) - 1;
+        List<Polozenie> sasiedzi = swiat.pobierzSasiedniePola(this.polozenie);
+        Collections.shuffle(sasiedzi); // Losowa kolejność sprawdzania pól
 
-        if (kierunekX == 0 && kierunekY == 0) {
-            return;
-        }
-
-        int noweX = polozenie.getX() + kierunekX;
-        int noweY = polozenie.getY() + kierunekY;
-
-        if (noweX >= Swiat.POCZ_MAPY_SZEROKOSC && noweX < swiat.getSzerokosc()
-                && noweY >= Swiat.POCZ_MAPY_WYSOKOSC && noweY < swiat.getWysokosc()
-                && swiat.zwrocOrganizm(noweX, noweY) == null) {
-            Organizm nowaRoslina = stworzPotomka(new Polozenie(noweX, noweY));
-            swiat.dodajOrganizm(nowaRoslina);
+        for (Polozenie nowePolozenie : sasiedzi) {
+            if (swiat.zwrocOrganizm(nowePolozenie) == null) {
+                Organizm nowaRoslina = stworzPotomka(nowePolozenie);
+                swiat.dodajOrganizm(nowaRoslina);
+                return; // Rozsiewa się tylko raz w turze
+            }
         }
     }
 

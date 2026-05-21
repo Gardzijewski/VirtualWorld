@@ -10,7 +10,7 @@ public class SwiatGUI {
     private final JFrame frame;
     private final JPanel planszaPanel;
     private final JTextArea logiArea;
-    private JButton[][] komorkiPlanszy;
+    private JButton[][] komorkiPlanszy; // Zmienione z HexButton na JButton, by obsługiwać oba typy!
 
     public SwiatGUI(Swiat swiat) {
         this.swiat = swiat;
@@ -24,10 +24,10 @@ public class SwiatGUI {
 
     private void inicjalizujUI() {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1200, 750); // Trochę poszerzyłem okno, żeby zmieścić legendę
+        frame.setSize(1200, 750);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
         frame.setLayout(new BorderLayout());
 
-        // --- GÓRNE MENU ---
         JMenuBar menuBar = new JMenuBar();
         JMenu menuPlik = new JMenu("Plik");
         JMenuItem itemZapisz = new JMenuItem("Zapisz grę");
@@ -61,25 +61,43 @@ public class SwiatGUI {
         menuBar.add(menuPlik);
         frame.setJMenuBar(menuBar);
 
-        // --- PANEL LEWY (LEGENDA) ---
         frame.add(stworzPanelLegendy(), BorderLayout.WEST);
 
-        // --- PANEL ŚRODKOWY (PLANSZA) ---
         budujSiatkePlanszy();
-        frame.add(planszaPanel, BorderLayout.CENTER);
+        
+        JScrollPane scrollPlansza = new JScrollPane(planszaPanel);
+        scrollPlansza.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        scrollPlansza.getViewport().setBackground(frame.getBackground()); 
+        frame.add(scrollPlansza, BorderLayout.CENTER);
 
         // --- PANEL PRAWY (LOGI I STEROWANIE) ---
         JPanel panelBoczny = new JPanel(new BorderLayout());
         panelBoczny.setPreferredSize(new Dimension(300, 0));
 
-        JButton btnNastepnaTura = new JButton("Następna Tura");
+        JPanel panelPrzyciskow = new JPanel(new GridLayout(2, 1, 5, 5));
+        panelPrzyciskow.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+        JButton btnPowrot = new JButton("Powrót do Menu");
+        btnPowrot.setFocusable(false);
+        btnPowrot.setFont(new Font("Arial", Font.BOLD, 14));
+        btnPowrot.setBackground(new Color(220, 53, 69)); 
+        btnPowrot.setForeground(Color.WHITE);
+        btnPowrot.addActionListener(e -> {
+            frame.dispose(); 
+            Main.pokazMenuStartowe(); 
+        });
+
+        JButton btnNastepnaTura = new JButton("Następna Tura (Spacja)");
         btnNastepnaTura.setFocusable(false);
         btnNastepnaTura.setFont(new Font("Arial", Font.BOLD, 16));
         btnNastepnaTura.addActionListener(e -> {
             swiat.wykonajTure();
             odswiezPlansze();
         });
-        panelBoczny.add(btnNastepnaTura, BorderLayout.NORTH);
+
+        panelPrzyciskow.add(btnPowrot);
+        panelPrzyciskow.add(btnNastepnaTura);
+        panelBoczny.add(panelPrzyciskow, BorderLayout.NORTH);
 
         logiArea.setEditable(false);
         logiArea.setLineWrap(true);
@@ -87,13 +105,27 @@ public class SwiatGUI {
         JScrollPane scrollPane = new JScrollPane(logiArea);
         panelBoczny.add(scrollPane, BorderLayout.CENTER);
 
-        JLabel instrukcja = new JLabel("<html>Sterowanie Człowiekiem:<br>Strzałki - Ruch<br>T - Tarcza Alzura</html>");
-        instrukcja.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panelBoczny.add(instrukcja, BorderLayout.SOUTH);
+        JLabel instrukcja = new JLabel("<html><div style='text-align: center;'>"
+                + "<b>Sterowanie HEX:</b><br>Q, E (Góra) | A, D (Boki) | Z, C (Dół)<br><br>"
+                + "<b>Sterowanie KRATA:</b><br>Strzałki<br><br>"
+                + "<b>Pomiń turę:</b> SPACJA<br><br>"
+                + "<b>Tarcza Alzura:</b> T</div></html>");
+        instrukcja.setFont(new Font("Arial", Font.PLAIN, 15));
+        
+        instrukcja.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(Color.GRAY), "Klawiszologia", 
+                javax.swing.border.TitledBorder.CENTER, 
+                javax.swing.border.TitledBorder.TOP, 
+                new Font("Arial", Font.BOLD, 14), Color.BLACK));
+        
+        JPanel instrukcjaPanel = new JPanel(new BorderLayout());
+        instrukcjaPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        instrukcjaPanel.add(instrukcja, BorderLayout.CENTER);
+        
+        panelBoczny.add(instrukcjaPanel, BorderLayout.SOUTH);
 
         frame.add(panelBoczny, BorderLayout.EAST);
 
-        // --- OBSŁUGA KLAWIATURY ---
         frame.setFocusable(true);
         frame.requestFocusInWindow();
         frame.addKeyListener(new KeyAdapter() {
@@ -110,8 +142,8 @@ public class SwiatGUI {
     private JPanel stworzPanelLegendy() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createTitledBorder("Legenda (Zwierzęta i Rośliny)"));
-        panel.setPreferredSize(new Dimension(200, 0));
+        panel.setBorder(BorderFactory.createTitledBorder("Legenda"));
+        panel.setPreferredSize(new Dimension(150, 0));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         String[] nazwy = {"Człowiek", "Wilk", "Owca", "Lis", "Żółw", "Antylopa", "Cyberowca", 
@@ -126,11 +158,9 @@ public class SwiatGUI {
             label.setBackground(kolory[i]);
             label.setForeground(czyCiemnyKolor(kolory[i]) ? Color.WHITE : Color.BLACK);
             label.setFont(new Font("Arial", Font.BOLD, 12));
-            
-            // Wymuszamy stały rozmiar etykiet dla estetyki
-            label.setMinimumSize(new Dimension(170, 35));
-            label.setPreferredSize(new Dimension(170, 35));
-            label.setMaximumSize(new Dimension(170, 35));
+            label.setMinimumSize(new Dimension(130, 30));
+            label.setPreferredSize(new Dimension(130, 30));
+            label.setMaximumSize(new Dimension(130, 30));
             label.setBorder(BorderFactory.createLineBorder(Color.BLACK, 1));
             
             panel.add(label);
@@ -141,29 +171,65 @@ public class SwiatGUI {
 
     private void budujSiatkePlanszy() {
         planszaPanel.removeAll();
-        planszaPanel.setLayout(new GridLayout(swiat.getWysokosc(), swiat.getSzerokosc()));
         komorkiPlanszy = new JButton[swiat.getWysokosc()][swiat.getSzerokosc()];
         
-        for (int y = 0; y < swiat.getWysokosc(); y++) {
-            for (int x = 0; x < swiat.getSzerokosc(); x++) {
-                JButton btn = new JButton();
-                btn.setFocusable(false);
-                btn.setFont(new Font("Monospaced", Font.BOLD, 14));
-                btn.setBackground(Color.WHITE);
-                btn.setOpaque(true);
-                
-                final int currentX = x;
-                final int currentY = y;
-                btn.addActionListener(e -> {
-                    if (swiat.zwrocOrganizm(currentX, currentY) == null) {
-                        pokazMenuDodawania(currentX, currentY, btn);
-                    }
-                });
+        boolean isHex = "HEX".equals(swiat.getTypSwiata());
+        
+        if (isHex) {
+            planszaPanel.setLayout(null); 
+            int btnSize = 40;
+            int rowHeight = 30; 
+            
+            int totalWidth = (int) ((swiat.getSzerokosc() + 0.5) * btnSize);
+            int totalHeight = (int) ((swiat.getWysokosc() - 1) * rowHeight + btnSize);
+            
+            planszaPanel.setPreferredSize(new Dimension(totalWidth, totalHeight));
+            planszaPanel.setBackground(Color.WHITE); 
+            planszaPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 
-                komorkiPlanszy[y][x] = btn;
-                planszaPanel.add(btn);
+            for (int y = 0; y < swiat.getWysokosc(); y++) {
+                for (int x = 0; x < swiat.getSzerokosc(); x++) {
+                    HexButton btn = new HexButton();
+                    konfigurujPrzycisk(btn, x, y);
+                    
+                    int offsetX = (y % 2 != 0) ? (btnSize / 2) : 0;
+                    btn.setBounds(x * btnSize + offsetX, y * rowHeight, btnSize, btnSize);
+                    
+                    komorkiPlanszy[y][x] = btn;
+                    planszaPanel.add(btn);
+                }
+            }
+        } else {
+            // --- POPRAWKA: Klasyczny układ dla Świata typu KRATA ---
+            planszaPanel.setLayout(new GridLayout(swiat.getWysokosc(), swiat.getSzerokosc()));
+            planszaPanel.setPreferredSize(null); // Resetujemy ręczne wymiary HEXa, oddając kontrolę GridLayoutowi
+            planszaPanel.setBackground(null);
+            planszaPanel.setBorder(null);
+
+            for (int y = 0; y < swiat.getWysokosc(); y++) {
+                for (int x = 0; x < swiat.getSzerokosc(); x++) {
+                    JButton btn = new JButton();
+                    konfigurujPrzycisk(btn, x, y);
+                    
+                    komorkiPlanszy[y][x] = btn;
+                    planszaPanel.add(btn);
+                }
             }
         }
+    }
+
+    // Pomocnicza metoda, żeby nie dublować kodu słuchaczy i czcionek
+    private void konfigurujPrzycisk(JButton btn, int x, int y) {
+        btn.setFocusable(false);
+        btn.setFont(new Font("Monospaced", Font.BOLD, 14));
+        btn.setBackground(Color.WHITE);
+        btn.setOpaque(true);
+        
+        btn.addActionListener(e -> {
+            if (swiat.zwrocOrganizm(x, y) == null) {
+                pokazMenuDodawania(x, y, btn);
+            }
+        });
     }
 
     private void zmienSwiat(Swiat nowySwiat) {
@@ -181,16 +247,13 @@ public class SwiatGUI {
                 JButton btn = komorkiPlanszy[y][x];
                 
                 if (org != null && org.getCzyZyje()) {
-                    // Pobieramy jedną literę jako ikonę gatunku
                     btn.setText(org.getNazwaGatunku().substring(0, 1)); 
                     Color bgColor = dobierzKolor(org);
-                    btn.setBackground(bgColor);
-                    
-                    // Inteligentny kolor czcionki!
+                    btn.setBackground(bgColor); 
                     btn.setForeground(czyCiemnyKolor(bgColor) ? Color.WHITE : Color.BLACK);
                 } else {
-                    btn.setText("");
-                    btn.setBackground(Color.WHITE);
+                    btn.setText(""); 
+                    btn.setBackground(Color.WHITE); 
                 }
             }
         }
@@ -204,8 +267,7 @@ public class SwiatGUI {
     }
 
     private Color dobierzKolor(Organizm org) {
-        String gatunek = org.getNazwaGatunku();
-        switch (gatunek) {
+        switch (org.getNazwaGatunku()) {
             case "WILK": return Color.GRAY;
             case "OWCA": return Color.LIGHT_GRAY;
             case "LIS": return Color.ORANGE;
@@ -223,38 +285,66 @@ public class SwiatGUI {
     }
 
     private boolean czyCiemnyKolor(Color c) {
-        // Obliczamy jasność koloru (prostym wzorem luminancji), by czcionka była zawsze czytelna
-        double jasnosc = 1 - (0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue()) / 255;
-        return jasnosc > 0.5;
+        return (1 - (0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue()) / 255) > 0.5;
     }
 
     private void obsluzKlawiature(int keyCode) {
         Czlowiek czlowiek = znajdzCzlowieka();
-        if (czlowiek == null || !czlowiek.getCzyZyje()) return;
+        
+        if (czlowiek == null || !czlowiek.getCzyZyje()) {
+            if (keyCode == KeyEvent.VK_SPACE) {
+                swiat.wykonajTure();
+                odswiezPlansze();
+            }
+            return;
+        }
 
-        // Jeśli ruszyłeś się strzałką, czekamy na "Następną Turę"
         if (czlowiek.czyRozegralTure()) {
-            swiat.dodajLog("Człowiek już wykonał ruch! Kliknij 'Następna Tura', aby reszta świata odpowiedziała.");
+            if (keyCode == KeyEvent.VK_SPACE) {
+                swiat.wykonajTure();
+                odswiezPlansze();
+            } else {
+                swiat.dodajLog("Naciśnij spację, aby przepuścić resztę świata.");
+                odswiezPlansze();
+            }
+            return;
+        }
+
+        boolean nacisnietoKlawisz = false;
+        boolean isHex = "HEX".equals(swiat.getTypSwiata());
+        int cy = czlowiek.getPolozenie().getY();
+        
+        if (isHex) {
+            int[][] kierunki = (cy % 2 == 0) ? 
+                new int[][]{{-1, -1}, {0, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}} : 
+                new int[][]{{0, -1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}, {1, 1}};  
+                
+            switch (keyCode) {
+                case KeyEvent.VK_Q: czlowiek.ustawKierunek(kierunki[0][0], kierunki[0][1]); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_E: czlowiek.ustawKierunek(kierunki[1][0], kierunki[1][1]); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_A: czlowiek.ustawKierunek(kierunki[2][0], kierunki[2][1]); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_D: czlowiek.ustawKierunek(kierunki[3][0], kierunki[3][1]); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_Z: czlowiek.ustawKierunek(kierunki[4][0], kierunki[4][1]); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_C: czlowiek.ustawKierunek(kierunki[5][0], kierunki[5][1]); nacisnietoKlawisz = true; break;
+            }
+        } else {
+            // --- POPRAWKA: Ruch strzałkami dla Świata typu KRATA ---
+            switch (keyCode) {
+                case KeyEvent.VK_UP: czlowiek.ustawKierunek(0, -1); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_DOWN: czlowiek.ustawKierunek(0, 1); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_LEFT: czlowiek.ustawKierunek(-1, 0); nacisnietoKlawisz = true; break;
+                case KeyEvent.VK_RIGHT: czlowiek.ustawKierunek(1, 0); nacisnietoKlawisz = true; break;
+            }
+        }
+
+        if (keyCode == KeyEvent.VK_T) {
+            czlowiek.aktywujUmiejetnosc();
             odswiezPlansze();
-            return; 
         }
 
-        boolean nacisnietoStrzalke = false;
-
-        switch (keyCode) {
-            case KeyEvent.VK_UP: czlowiek.ustawKierunek(0, -1); nacisnietoStrzalke = true; break;
-            case KeyEvent.VK_DOWN: czlowiek.ustawKierunek(0, 1); nacisnietoStrzalke = true; break;
-            case KeyEvent.VK_LEFT: czlowiek.ustawKierunek(-1, 0); nacisnietoStrzalke = true; break;
-            case KeyEvent.VK_RIGHT: czlowiek.ustawKierunek(1, 0); nacisnietoStrzalke = true; break;
-            case KeyEvent.VK_T: 
-                czlowiek.aktywujUmiejetnosc(); 
-                odswiezPlansze(); 
-                break;
-        }
-
-        if (nacisnietoStrzalke) {
-            czlowiek.akcja(); // Wykonujemy fizyczny ruch i interakcje od razu
-            czlowiek.setTuraRozegrana(true); // Zabezpieczamy przed bieganiem w nieskończoność
+        if (nacisnietoKlawisz) {
+            czlowiek.akcja();
+            czlowiek.setTuraRozegrana(true);
             odswiezPlansze();
         }
     }
@@ -305,6 +395,62 @@ public class SwiatGUI {
             swiat.dodajLog("Gracz dodał: " + nowy.getNazwaGatunku());
             odswiezPlansze();
             frame.requestFocusInWindow();
+        }
+    }
+
+    // =========================================================================
+    // WEWNĘTRZNA KLASA REPREZENTUJĄCA PRAWDZIWY SZEŚCIOKĄT (HEX)
+    // =========================================================================
+    class HexButton extends JButton {
+        private Polygon hex;
+
+        public HexButton() {
+            setContentAreaFilled(false); 
+            setFocusPainted(false); 
+            setBorderPainted(false); 
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (hex == null || hex.getBounds().width != getWidth() || hex.getBounds().height != getHeight()) {
+                int w = getWidth() - 1;
+                int h = getHeight() - 1;
+                hex = new Polygon();
+                hex.addPoint(w / 2, 0);          
+                hex.addPoint(w, h / 4);          
+                hex.addPoint(w, 3 * h / 4);      
+                hex.addPoint(w / 2, h);          
+                hex.addPoint(0, 3 * h / 4);      
+                hex.addPoint(0, h / 4);          
+            }
+            
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); 
+
+            g2.setColor(getBackground()); 
+            g2.fillPolygon(hex);
+
+            String text = getText();
+            if (text != null && !text.isEmpty()) {
+                g2.setFont(getFont());
+                g2.setColor(getForeground()); 
+                
+                FontMetrics fm = g2.getFontMetrics();
+                int textW = fm.stringWidth(text);
+                int textH = fm.getHeight();
+                int textAscent = fm.getAscent();
+                
+                g2.drawString(text, (getWidth() - textW) / 2, (getHeight() - textH) / 2 + textAscent);
+            }
+
+            g2.setColor(Color.BLACK); 
+            g2.drawPolygon(hex);
+        }
+
+        @Override
+        public boolean contains(int x, int y) {
+            if (hex == null) return super.contains(x, y);
+            return hex.contains(x, y);
         }
     }
 }

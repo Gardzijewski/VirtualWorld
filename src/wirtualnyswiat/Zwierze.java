@@ -1,5 +1,7 @@
 package wirtualnyswiat;
 
+import java.util.List;
+
 public abstract class Zwierze extends Organizm {
     protected int zasiegRuchu;
 
@@ -9,37 +11,22 @@ public abstract class Zwierze extends Organizm {
     }
 
     protected void wykonajKrok() {
-        int kierunek = (int) (Math.random() * 8);
-        int[][] kierunki = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
-        Polozenie nowePolozenie = new Polozenie(
-                this.polozenie.getX() + kierunki[kierunek][0] * zasiegRuchu,
-                this.polozenie.getY() + kierunki[kierunek][1] * zasiegRuchu);
+        // Teraz Świat sam wylicza prawidłowe położenie w zależności od swojego układu
+        Polozenie nowePolozenie = swiat.losujSasiedniePole(this.polozenie, zasiegRuchu);
         this.setPolozenie(nowePolozenie);
     }
 
     protected void rozmnoz(Organizm partner) {
-        int x = this.polozenie.getX();
-        int y = this.polozenie.getY();
-
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                if (i == 0 && j == 0) {
-                    continue;
+        List<Polozenie> sasiedzi = swiat.pobierzSasiedniePola(this.polozenie);
+        
+        for (Polozenie nowePolozenie : sasiedzi) {
+            if (swiat.zwrocOrganizm(nowePolozenie) == null) {
+                Organizm dziecko = stworzDziecko(nowePolozenie);
+                if (dziecko != null) {
+                    swiat.dodajOrganizm(dziecko);
+                    swiat.dodajLog("Narodził się nowy " + this.getNazwaGatunku());
                 }
-                int newX = x + i;
-                int newY = y + j;
-
-                if (newX >= 0 && newX < swiat.getSzerokosc() && newY >= 0 && newY < swiat.getWysokosc()) {
-                    Polozenie nowePolozenie = new Polozenie(newX, newY);
-                    if (swiat.zwrocOrganizm(nowePolozenie) == null) {
-                        Organizm dziecko = stworzDziecko(nowePolozenie);
-                        if (dziecko != null) {
-                            swiat.dodajOrganizm(dziecko);
-                            swiat.dodajLog("Narodzil sie nowy " + this.getNazwaGatunku());
-                        }
-                        return;
-                    }
-                }
+                return;
             }
         }
     }
@@ -84,41 +71,25 @@ public abstract class Zwierze extends Organizm {
                 kolizja(napotkany);
 
                 if (getCzyZyje() && (!napotkany.getCzyZyje() || napotkany.czyMoznaNaMnieStanac())) {
-                    swiat.zmienPozycjeNaMapie(
-                            starePolozenie.getX(),
-                            starePolozenie.getY(),
-                            docelowe.getX(),
-                            docelowe.getY(),
-                            this);
+                    swiat.zmienPozycjeNaMapie(starePolozenie.getX(), starePolozenie.getY(), docelowe.getX(), docelowe.getY(), this);
                     setPolozenie(docelowe);
                 }
             } else if (napotkany == null || !napotkany.getCzyZyje()) {
-                swiat.zmienPozycjeNaMapie(
-                        starePolozenie.getX(),
-                        starePolozenie.getY(),
-                        polozenie.getX(),
-                        polozenie.getY(),
-                        this);
+                swiat.zmienPozycjeNaMapie(starePolozenie.getX(), starePolozenie.getY(), polozenie.getX(), polozenie.getY(), this);
             }
         }
     }
 
     @Override
     public void kolizja(Organizm wrog) {
-        if (wrog.czyMoznaNaMnieStanac()) {
-            return;
-        }
+        if (wrog.czyMoznaNaMnieStanac()) return;
 
         if (czyTenSamGatunek(wrog)) {
-            swiat.dodajLog(this.getNazwaGatunku() + " spotyka partnera i probuje sie rozmnozyc.");
+            swiat.dodajLog(this.getNazwaGatunku() + " spotyka partnera i próbuje się rozmnożyć.");
             rozmnoz(wrog);
         } else {
-            if (czyUcieka()) {
-                return;
-            }
-            if (wrog.czyUcieka()) {
-                return;
-            }
+            if (czyUcieka()) return;
+            if (wrog.czyUcieka()) return;
             if (wrog.czyOdbilAtak(this)) {
                 swiat.dodajLog(wrog.getNazwaGatunku() + " odbija atak " + this.getNazwaGatunku());
                 return;
@@ -128,6 +99,5 @@ public abstract class Zwierze extends Organizm {
     }
 
     protected abstract Organizm stworzDziecko(Polozenie polozenie);
-
     protected abstract boolean czyTenSamGatunek(Organizm organizm);
 }

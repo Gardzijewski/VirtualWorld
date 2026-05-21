@@ -1,5 +1,7 @@
 package wirtualnyswiat;
 
+import java.util.List;
+
 public class Antylopa extends Zwierze {
     public Antylopa(Swiat swiat, Polozenie polozenie) {
         super(swiat, 4, 4, polozenie);
@@ -23,26 +25,14 @@ public class Antylopa extends Zwierze {
             return false;
         }
 
-        int x = polozenie.getX();
-        int y = polozenie.getY();
-
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                if (i == 0 && j == 0) {
-                    continue;
-                }
-
-                int noweX = x + i;
-                int noweY = y + j;
-
-                if (noweX >= 0 && noweX < swiat.getSzerokosc()
-                        && noweY >= 0 && noweY < swiat.getWysokosc()
-                        && swiat.zwrocOrganizm(noweX, noweY) == null) {
-                    swiat.zmienPozycjeNaMapie(x, y, noweX, noweY, this);
-                    setPolozenie(noweX, noweY);
-                    swiat.dodajLog(getNazwaGatunku() + " ucieka z pola walki na pole (" + noweX + "," + noweY + ")");
-                    return true;
-                }
+        List<Polozenie> sasiedzi = swiat.pobierzSasiedniePola(polozenie);
+        
+        for (Polozenie p : sasiedzi) {
+            if (swiat.zwrocOrganizm(p) == null) {
+                swiat.zmienPozycjeNaMapie(polozenie.getX(), polozenie.getY(), p.getX(), p.getY(), this);
+                setPolozenie(p.getX(), p.getY());
+                swiat.dodajLog(getNazwaGatunku() + " ucieka z pola walki na pole (" + p.getX() + "," + p.getY() + ")");
+                return true;
             }
         }
 

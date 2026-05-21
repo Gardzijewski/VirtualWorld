@@ -1,30 +1,25 @@
 package wirtualnyswiat;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import wirtualnyswiat.Organizm.Polozenie;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-
-public class Swiat {
+public abstract class Swiat {
     public static final int POCZ_MAPY_SZEROKOSC = 0;
     public static final int POCZ_MAPY_WYSOKOSC = 0;
 
-    private int szerokosc;
-    private int wysokosc;
-    private final List<Organizm> organizmy;
-    private Organizm[][] plansza;
-    private final List<String> dziennikZdarzen;
-
-    public Swiat() {
-        this(20, 20);
-    }
+    protected int szerokosc;
+    protected int wysokosc;
+    protected final List<Organizm> organizmy;
+    protected Organizm[][] plansza;
+    protected final List<String> dziennikZdarzen;
 
     public Swiat(int szerokosc, int wysokosc) {
         this.szerokosc = szerokosc;
@@ -41,6 +36,11 @@ public class Swiat {
     public int getWysokosc() {
         return wysokosc;
     }
+
+    // --- NOWE METODY ABSTRAKCYJNE DLA TOPOLOGII PLANSZY ---
+    public abstract String getTypSwiata(); // Zwróci "KRATA" lub "HEX"
+    public abstract List<Polozenie> pobierzSasiedniePola(Polozenie p); // Pobierze listę współrzędnych wokół pola
+    public abstract Polozenie losujSasiedniePole(Polozenie p, int zasieg); // Wylosuje ruch z uwzględnieniem zasięgu
 
     public void wykonajTure() {
         organizmy.sort(Comparator
@@ -65,9 +65,6 @@ public class Swiat {
                 organizm.setWiek(organizm.getWiek() + 1);
             }
         }
-    }
-
-    public void rysujSwiat() {
     }
 
     public Organizm zwrocOrganizm(Polozenie polozenie) {
@@ -135,16 +132,12 @@ public class Swiat {
         this.plansza = new Organizm[wysokosc][szerokosc];
     }
 
-    // --- METODA ZAPISU STANU GRY ---
+    // Polimorficzny zapis do pliku korzystający z getTypSwiata()
     public void zapiszDoPliku(String sciezka) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(sciezka))) {
-            // 1. Zapisujemy typ świata jako nagłówek (bardzo ważne dla rozróżnienia KRATA vs HEX)
-            writer.println("KRATA"); 
-            
-            // 2. Zapisujemy wymiary planszy
+            writer.println(getTypSwiata()); 
             writer.println(szerokosc + " " + wysokosc);
             
-            // 3. Zapisujemy każdy żywy organizm
             for (Organizm org : organizmy) {
                 if (org.getCzyZyje()) {
                     writer.print(org.getNazwaGatunku() + " " +
@@ -153,38 +146,36 @@ public class Swiat {
                                  org.getSila() + " " +
                                  org.getWiek());
                     
-                    // Człowiek ma dodatkowe parametry (umiejętność), które też musimy zachować
                     if (org instanceof Czlowiek) {
                         Czlowiek czl = (Czlowiek) org;
                         writer.print(" " + czl.getCzasTrwania() + " " + czl.getCzasOdnowienia());
                     }
-                    writer.println(); // nowa linia dla kolejnego organizmu
+                    writer.println();
                 }
             }
         } catch (IOException e) {
-            System.err.println("Błąd podczas zapisu do pliku: " + e.getMessage());
+            System.err.println("Błąd podczas zapisu: " + e.getMessage());
         }
     }
 
-    // --- STATYCZNA METODA WCZYTYWANIA (FABRYKA) ---
+    // Fabryka obiektowa wczytywania gry (tworzy odpowiednią podklasę świata)
     public static Swiat wczytajZPliku(String sciezka) {
         try (BufferedReader reader = new BufferedReader(new FileReader(sciezka))) {
-            // 1. Odczytujemy typ świata z nagłówka
             String typSwiata = reader.readLine();
             
-            if (!"KRATA".equals(typSwiata)) {
-                // Miejsce na przyszłą obsługę HEX: else if ("HEX".equals(typSwiata)) { ... }
-                throw new IllegalArgumentException("Nieobsługiwany lub nieznany typ świata: " + typSwiata);
-            }
-
-            // 2. Odczytujemy wymiary
             String[] wymiary = reader.readLine().split(" ");
             int szer = Integer.parseInt(wymiary[0]);
             int wys = Integer.parseInt(wymiary[1]);
 
-            Swiat nowySwiat = new Swiat(szer, wys);
+            Swiat nowySwiat;
+            if ("KRATA".equals(typSwiata)) {
+                nowySwiat = new SwiatKrata(szer, wys);
+            } else if ("HEX".equals(typSwiata)) {
+                nowySwiat = new SwiatHex(szer, wys);
+            } else {
+                throw new IllegalArgumentException("Nieobsługiwany typ świata: " + typSwiata);
+            }
 
-            // 3. Odczytujemy organizmy linia po linii
             String linia;
             while ((linia = reader.readLine()) != null) {
                 if (linia.trim().isEmpty()) continue;
@@ -199,7 +190,6 @@ public class Swiat {
                 Organizm org = null;
                 Polozenie pol = new Polozenie(x, y);
 
-                // Odtwarzanie konkretnego obiektu na podstawie nazwy gatunku
                 switch (gatunek) {
                     case "WILK": org = new Wilk(nowySwiat, pol); break;
                     case "OWCA": org = new Owca(nowySwiat, pol); break;
@@ -231,7 +221,7 @@ public class Swiat {
             return nowySwiat;
             
         } catch (IOException | IllegalArgumentException e) {
-            System.err.println("Błąd podczas odczytu z pliku: " + e.getMessage());
+            System.err.println("Błąd podczas odczytu: " + e.getMessage());
             return null;
         }
     }

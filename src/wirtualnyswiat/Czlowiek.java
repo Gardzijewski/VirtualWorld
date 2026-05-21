@@ -1,5 +1,8 @@
 package wirtualnyswiat;
 
+import java.util.Collections;
+import java.util.List;
+
 public class Czlowiek extends Zwierze {
     private int kierunekX;
     private int kierunekY;
@@ -41,32 +44,25 @@ public class Czlowiek extends Zwierze {
     public void aktywujUmiejetnosc() {
         if (czasTrwaniaUmiejetnosci == 0 && czasOdnowienia == 0) {
             czasTrwaniaUmiejetnosci = 5;
-            swiat.dodajLog("Aktywowano tarcze");
+            swiat.dodajLog("Aktywowano Tarcze Alzura!");
         } else if (czasTrwaniaUmiejetnosci > 0) {
-            swiat.dodajLog("Tarcza jest juz aktywna pozostalo: " + czasTrwaniaUmiejetnosci + " tur");
+            swiat.dodajLog("Tarcza jest juz aktywna, pozostało: " + czasTrwaniaUmiejetnosci + " tur");
         } else {
-            swiat.dodajLog("Umiejetnosc sie odnawia pozostalo: " + czasOdnowienia + " tur");
+            swiat.dodajLog("Umiejetnosc sie odnawia, pozostało: " + czasOdnowienia + " tur");
         }
     }
 
     @Override
     protected void wykonajKrok() {
         setPolozenie(polozenie.getX() + kierunekX, polozenie.getY() + kierunekY);
-
-        if (kierunekX != 0 || kierunekY != 0) {
-            swiat.dodajLog("Czlowiek ruszyl sie na pole (" + polozenie.getX() + ", " + polozenie.getY() + ")");
-        }
-
         kierunekX = 0;
         kierunekY = 0;
     }
 
     @Override
     public void akcja() {
-        // Blokada: jeśli człowiek już ruszył się z klawiatury, przy kliknięciu 
-        // "Następna tura" gra po prostu skonsumuje tę flagę i go pominie.
         if (turaRozegrana) {
-            turaRozegrana = false; 
+            turaRozegrana = false;
             return;
         }
 
@@ -74,7 +70,7 @@ public class Czlowiek extends Zwierze {
             czasTrwaniaUmiejetnosci--;
             if (czasTrwaniaUmiejetnosci == 0) {
                 czasOdnowienia = 5;
-                swiat.dodajLog("Tarcza wygasla");
+                swiat.dodajLog("Tarcza wygasła");
             }
         } else if (czasOdnowienia > 0) {
             czasOdnowienia--;
@@ -92,25 +88,17 @@ public class Czlowiek extends Zwierze {
             return false;
         }
 
-        int probaX = polozenie.getX();
-        int probaY = polozenie.getY();
+        List<Polozenie> sasiedzi = swiat.pobierzSasiedniePola(polozenie);
+        Collections.shuffle(sasiedzi);
+        
         boolean znalezionoPole = false;
+        int probaX = polozenie.getX(), probaY = polozenie.getY();
 
-        for (int i = 0; i < 8; i++) {
-            int dX = (int) (Math.random() * 3) - 1;
-            int dY = (int) (Math.random() * 3) - 1;
-
-            if (dX == 0 && dY == 0) {
-                continue;
-            }
-
-            probaX = polozenie.getX() + dX;
-            probaY = polozenie.getY() + dY;
-
-            if (probaX >= Swiat.POCZ_MAPY_SZEROKOSC && probaX < swiat.getSzerokosc()
-                    && probaY >= Swiat.POCZ_MAPY_WYSOKOSC && probaY < swiat.getWysokosc()
-                    && swiat.zwrocOrganizm(probaX, probaY) == null) {
+        for (Polozenie p : sasiedzi) {
+            if (swiat.zwrocOrganizm(p) == null) {
                 znalezionoPole = true;
+                probaX = p.getX();
+                probaY = p.getY();
                 break;
             }
         }
@@ -120,10 +108,9 @@ public class Czlowiek extends Zwierze {
             int stareAtakY = atakujacy.getPolozenie().getY();
             swiat.zmienPozycjeNaMapie(stareAtakX, stareAtakY, probaX, probaY, atakujacy);
             atakujacy.setPolozenie(probaX, probaY);
-            swiat.dodajLog("Tarcza odrzucila " + atakujacy.getNazwaGatunku()
-                    + " na pole (" + probaX + "," + probaY + ")");
+            swiat.dodajLog("Tarcza odrzuciła " + atakujacy.getNazwaGatunku() + " na pole (" + probaX + "," + probaY + ")");
         } else {
-            swiat.dodajLog("Tarcza odbila atak, ale nie ma miejsca na odrzut");
+            swiat.dodajLog("Tarcza obiła atak, ale nie ma miejsca na odrzut - napastnik zostaje na swoim polu");
         }
 
         return true;
