@@ -1,7 +1,6 @@
 package wirtualnyswiat.organizmy.zwierzeta;
 
 import wirtualnyswiat.organizmy.abstrakcja.Organizm;
-import wirtualnyswiat.organizmy.abstrakcja.Organizm.Polozenie;
 import wirtualnyswiat.organizmy.abstrakcja.Zwierze;
 import wirtualnyswiat.swiat.Swiat;
 

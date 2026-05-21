@@ -3,7 +3,6 @@ package wirtualnyswiat.organizmy.rosliny;
 import java.util.List;
 
 import wirtualnyswiat.organizmy.abstrakcja.Organizm;
-import wirtualnyswiat.organizmy.abstrakcja.Organizm.Polozenie;
 import wirtualnyswiat.organizmy.abstrakcja.Roslina;
 import wirtualnyswiat.swiat.Swiat;
 

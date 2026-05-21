@@ -1,7 +1,6 @@
 package wirtualnyswiat.organizmy.rosliny;
 
 import wirtualnyswiat.organizmy.abstrakcja.Organizm;
-import wirtualnyswiat.organizmy.abstrakcja.Organizm.Polozenie;
 import wirtualnyswiat.organizmy.abstrakcja.Roslina;
 import wirtualnyswiat.swiat.Swiat;
 
