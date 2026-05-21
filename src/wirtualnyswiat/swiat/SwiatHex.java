@@ -22,7 +22,6 @@ public class SwiatHex extends Swiat {
         int x = p.getX();
         int y = p.getY();
         
-        // Zależnie od parzystości wiersza Y, sąsiedzi w układzie offsetowym leżą gdzie indziej
         int[][] kierunki = (y % 2 == 0) ? 
             new int[][]{{-1, 0}, {1, 0}, {-1, -1}, {0, -1}, {-1, 1}, {0, 1}} :
             new int[][]{{-1, 0}, {1, 0}, {0, -1}, {1, -1}, {0, 1}, {1, 1}};
@@ -39,21 +38,19 @@ public class SwiatHex extends Swiat {
 
     @Override
     public Polozenie losujSasiedniePole(Polozenie p, int zasieg) {
-        int kierunek = (int) (Math.random() * 6); // Tylko 6 kierunków w świecie HEX!
-        int currX = p.getX();
-        int currY = p.getY();
+        int kierunek = (int) (Math.random() * 6);
+        int aktualnyX = p.getX();
+        int aktualnyY = p.getY();
         
-        // Poruszamy się o 'zasieg' kroków krok po kroku, bo przesunięcie rzędów 
-        // uniemożliwia proste mnożenie wektorów kierunkowych.
         for (int i = 0; i < zasieg; i++) {
-            int[][] kierunki = (currY % 2 == 0) ? 
+            int[][] kierunki = (aktualnyY % 2 == 0) ? 
                 new int[][]{{-1, 0}, {1, 0}, {-1, -1}, {0, -1}, {-1, 1}, {0, 1}} :
                 new int[][]{{-1, 0}, {1, 0}, {0, -1}, {1, -1}, {0, 1}, {1, 1}};
             
-            currX += kierunki[kierunek][0];
-            currY += kierunki[kierunek][1];
+            aktualnyX += kierunki[kierunek][0];
+            aktualnyY += kierunki[kierunek][1];
         }
         
-        return new Polozenie(currX, currY);
+        return new Polozenie(aktualnyX, aktualnyY);
     }
 }

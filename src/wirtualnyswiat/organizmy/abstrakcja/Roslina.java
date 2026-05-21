@@ -27,13 +27,13 @@ public abstract class Roslina extends Organizm {
 
     protected void rozsiejSie() {
         List<Polozenie> sasiedzi = swiat.pobierzSasiedniePola(this.polozenie);
-        Collections.shuffle(sasiedzi); // Losowa kolejność sprawdzania pól
+        Collections.shuffle(sasiedzi);
 
         for (Polozenie nowePolozenie : sasiedzi) {
             if (swiat.zwrocOrganizm(nowePolozenie) == null) {
                 Organizm nowaRoslina = stworzPotomka(nowePolozenie);
                 swiat.dodajOrganizm(nowaRoslina);
-                return; // Rozsiewa się tylko raz w turze
+                return;
             }
         }
     }

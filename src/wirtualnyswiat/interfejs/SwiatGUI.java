@@ -26,7 +26,7 @@ public class SwiatGUI {
     private final JFrame frame;
     private final JPanel planszaPanel;
     private final JTextArea logiArea;
-    private JButton[][] komorkiPlanszy; // Zmienione z HexButton na JButton, by obsługiwać oba typy!
+    private JButton[][] komorkiPlanszy;
 
     public SwiatGUI(Swiat swiat) {
         this.swiat = swiat;
@@ -86,7 +86,6 @@ public class SwiatGUI {
         scrollPlansza.getViewport().setBackground(frame.getBackground()); 
         frame.add(scrollPlansza, BorderLayout.CENTER);
 
-        // --- PANEL PRAWY (LOGI I STEROWANIE) ---
         JPanel panelBoczny = new JPanel(new BorderLayout());
         panelBoczny.setPreferredSize(new Dimension(300, 0));
 
@@ -99,8 +98,8 @@ public class SwiatGUI {
         btnPowrot.setBackground(new Color(220, 53, 69)); 
         btnPowrot.setForeground(Color.WHITE);
         btnPowrot.addActionListener(e -> {
-            frame.dispose(); // Zamykamy obecne okno gry
-            new MenuStartowe(); // Odpalamy menu z nowej klasy
+            frame.dispose();
+            new MenuStartowe();
         });
 
         JButton btnNastepnaTura = new JButton("Następna Tura (Spacja)");
@@ -216,9 +215,8 @@ public class SwiatGUI {
                 }
             }
         } else {
-            // --- POPRAWKA: Klasyczny układ dla Świata typu KRATA ---
             planszaPanel.setLayout(new GridLayout(swiat.getWysokosc(), swiat.getSzerokosc()));
-            planszaPanel.setPreferredSize(null); // Resetujemy ręczne wymiary HEXa, oddając kontrolę GridLayoutowi
+            planszaPanel.setPreferredSize(null);
             planszaPanel.setBackground(null);
             planszaPanel.setBorder(null);
 
@@ -234,7 +232,6 @@ public class SwiatGUI {
         }
     }
 
-    // Pomocnicza metoda, żeby nie dublować kodu słuchaczy i czcionek
     private void konfigurujPrzycisk(JButton btn, int x, int y) {
         btn.setFocusable(false);
         btn.setFont(new Font("Monospaced", Font.BOLD, 14));
@@ -280,6 +277,8 @@ public class SwiatGUI {
         }
         logiArea.setText(logi.toString());
         swiat.wyczyscLogi(); 
+        planszaPanel.revalidate();
+        planszaPanel.repaint();
     }
 
     private Color dobierzKolor(Organizm org) {
@@ -328,10 +327,10 @@ public class SwiatGUI {
 
         boolean nacisnietoKlawisz = false;
         boolean isHex = "HEX".equals(swiat.getTypSwiata());
-        int cy = czlowiek.getPolozenie().getY();
+        int czlowiekY = czlowiek.getPolozenie().getY();
         
         if (isHex) {
-            int[][] kierunki = (cy % 2 == 0) ? 
+            int[][] kierunki = (czlowiekY % 2 == 0) ? 
                 new int[][]{{-1, -1}, {0, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}} : 
                 new int[][]{{0, -1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}, {1, 1}};  
                 
@@ -344,7 +343,6 @@ public class SwiatGUI {
                 case KeyEvent.VK_C: czlowiek.ustawKierunek(kierunki[5][0], kierunki[5][1]); nacisnietoKlawisz = true; break;
             }
         } else {
-            // --- POPRAWKA: Ruch strzałkami dla Świata typu KRATA ---
             switch (keyCode) {
                 case KeyEvent.VK_UP: czlowiek.ustawKierunek(0, -1); nacisnietoKlawisz = true; break;
                 case KeyEvent.VK_DOWN: czlowiek.ustawKierunek(0, 1); nacisnietoKlawisz = true; break;
@@ -414,9 +412,6 @@ public class SwiatGUI {
         }
     }
 
-    // =========================================================================
-    // WEWNĘTRZNA KLASA REPREZENTUJĄCA PRAWDZIWY SZEŚCIOKĄT (HEX)
-    // =========================================================================
     class HexButton extends JButton {
         private Polygon hex;
 
@@ -425,9 +420,8 @@ public class SwiatGUI {
             setFocusPainted(false); 
             setBorderPainted(false); 
             
-            // --- TE DWIE LINIJKI NAPRAWIAJĄ ARTEFAKTY ---
-            setOpaque(false); // Wymusza całkowitą przezroczystość poza heksagonem
-            setRolloverEnabled(false); // Wyłącza domyślne odświeżanie przy najechaniu myszką
+            setOpaque(false); 
+            setRolloverEnabled(false);
         }
 
         @Override

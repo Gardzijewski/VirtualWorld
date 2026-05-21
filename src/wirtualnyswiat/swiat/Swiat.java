@@ -50,16 +50,12 @@ public abstract class Swiat {
         return wysokosc;
     }
 
-    // --- NOWE METODY ABSTRAKCYJNE DLA TOPOLOGII PLANSZY ---
-    public abstract String getTypSwiata(); // Zwróci "KRATA" lub "HEX"
-    public abstract List<Polozenie> pobierzSasiedniePola(Polozenie p); // Pobierze listę współrzędnych wokół pola
-    public abstract Polozenie losujSasiedniePole(Polozenie p, int zasieg); // Wylosuje ruch z uwzględnieniem zasięgu
+    public abstract String getTypSwiata();
+    public abstract List<Polozenie> pobierzSasiedniePola(Polozenie p);
+    public abstract Polozenie losujSasiedniePole(Polozenie p, int zasieg);
 
     public void wykonajTure() {
-        organizmy.sort(Comparator
-                .comparingInt(Organizm::getInicjatywa)
-                .thenComparingInt(Organizm::getWiek)
-                .reversed());
+        organizmy.sort(Comparator.comparingInt(Organizm::getInicjatywa).thenComparingInt(Organizm::getWiek).reversed());
 
         int liczbaOrganizmowNaPoczatku = organizmy.size();
         for (int i = 0; i < liczbaOrganizmowNaPoczatku; i++) {
@@ -145,7 +141,6 @@ public abstract class Swiat {
         this.plansza = new Organizm[wysokosc][szerokosc];
     }
 
-    // Polimorficzny zapis do pliku korzystający z getTypSwiata()
     public void zapiszDoPliku(String sciezka) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(sciezka))) {
             writer.println(getTypSwiata()); 
@@ -171,7 +166,6 @@ public abstract class Swiat {
         }
     }
 
-    // Fabryka obiektowa wczytywania gry (tworzy odpowiednią podklasę świata)
     public static Swiat wczytajZPliku(String sciezka) {
         try (BufferedReader reader = new BufferedReader(new FileReader(sciezka))) {
             String typSwiata = reader.readLine();
