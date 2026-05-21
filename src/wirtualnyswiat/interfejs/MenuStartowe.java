@@ -77,20 +77,54 @@ public class MenuStartowe {
     private void zaludnijSwiat(Swiat swiat) {
         Random rand = new Random();
 
+        // Człowieka zawsze dodajemy dokładnie jednego
         swiat.dodajOrganizm(new Czlowiek(swiat, losujPustePolozenie(swiat, rand)));
 
-        for(int i=0; i<3; i++) swiat.dodajOrganizm(new Wilk(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<3; i++) swiat.dodajOrganizm(new Owca(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Lis(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Zolw(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Antylopa(swiat, losujPustePolozenie(swiat, rand)));
-        swiat.dodajOrganizm(new Cyberowca(swiat, losujPustePolozenie(swiat, rand)));
+        // --- LOSOWE SPAWNOWANIE ZWIERZĄT ---
+        // Wilk: od 1 do 4
+        int losWilkow = rand.nextInt(4) + 1;
+        for(int i = 0; i < losWilkow; i++) swiat.dodajOrganizm(new Wilk(swiat, losujPustePolozenie(swiat, rand)));
 
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Trawa(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Mlecz(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new Guarana(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new WilczeJagody(swiat, losujPustePolozenie(swiat, rand)));
-        for(int i=0; i<2; i++) swiat.dodajOrganizm(new BarszczSosnowskiego(swiat, losujPustePolozenie(swiat, rand)));
+        // Owca: od 1 do 4
+        int losOwiec = rand.nextInt(4) + 1;
+        for(int i = 0; i < losOwiec; i++) swiat.dodajOrganizm(new Owca(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Lis: od 1 to 3
+        int losLisow = rand.nextInt(3) + 1;
+        for(int i = 0; i < losLisow; i++) swiat.dodajOrganizm(new Lis(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Żółw: od 1 do 3
+        int losZolwi = rand.nextInt(3) + 1;
+        for(int i = 0; i < losZolwi; i++) swiat.dodajOrganizm(new Zolw(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Antylopa: od 1 do 3
+        int losAntylop = rand.nextInt(3) + 1;
+        for(int i = 0; i < losAntylop; i++) swiat.dodajOrganizm(new Antylopa(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Cyberowca: od 1 do 2
+        int losCyber = rand.nextInt(2) + 1;
+        for(int i = 0; i < losCyber; i++) swiat.dodajOrganizm(new Cyberowca(swiat, losujPustePolozenie(swiat, rand)));
+
+        // --- LOSOWE SPAWNOWANIE ROŚLIN ---
+        // Trawa: od 1 do 3
+        int losTrawy = rand.nextInt(3) + 1;
+        for(int i = 0; i < losTrawy; i++) swiat.dodajOrganizm(new Trawa(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Mlecz: od 1 do 3
+        int losMleczy = rand.nextInt(3) + 1;
+        for(int i = 0; i < losMleczy; i++) swiat.dodajOrganizm(new Mlecz(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Guarana: od 1 do 3
+        int losGuarany = rand.nextInt(3) + 1;
+        for(int i = 0; i < losGuarany; i++) swiat.dodajOrganizm(new Guarana(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Wilcze Jagody: od 1 do 3
+        int losJagod = rand.nextInt(3) + 1;
+        for(int i = 0; i < losJagod; i++) swiat.dodajOrganizm(new WilczeJagody(swiat, losujPustePolozenie(swiat, rand)));
+
+        // Barszcz Sosnowskiego: od 1 do 2
+        int losBarszczu = rand.nextInt(2) + 1;
+        for(int i = 0; i < losBarszczu; i++) swiat.dodajOrganizm(new BarszczSosnowskiego(swiat, losujPustePolozenie(swiat, rand)));
     }
 
     private Polozenie losujPustePolozenie(Swiat swiat, Random rand) {
