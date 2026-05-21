@@ -5,6 +5,7 @@ public class Czlowiek extends Zwierze {
     private int kierunekY;
     private int czasTrwaniaUmiejetnosci;
     private int czasOdnowienia;
+    private boolean turaRozegrana = false; // NOWA ZMIENNA
 
     public Czlowiek(Swiat swiat, Polozenie polozenie) {
         super(swiat, 5, 4, polozenie);
@@ -12,6 +13,14 @@ public class Czlowiek extends Zwierze {
         this.kierunekY = 0;
         this.czasTrwaniaUmiejetnosci = 0;
         this.czasOdnowienia = 0;
+    }
+
+    public boolean czyRozegralTure() {
+        return turaRozegrana;
+    }
+
+    public void setTuraRozegrana(boolean turaRozegrana) {
+        this.turaRozegrana = turaRozegrana;
     }
 
     @Override
@@ -54,6 +63,13 @@ public class Czlowiek extends Zwierze {
 
     @Override
     public void akcja() {
+        // Blokada: jeśli człowiek już ruszył się z klawiatury, przy kliknięciu 
+        // "Następna tura" gra po prostu skonsumuje tę flagę i go pominie.
+        if (turaRozegrana) {
+            turaRozegrana = false; 
+            return;
+        }
+
         if (czasTrwaniaUmiejetnosci > 0) {
             czasTrwaniaUmiejetnosci--;
             if (czasTrwaniaUmiejetnosci == 0) {
